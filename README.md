@@ -4,9 +4,8 @@
 
 <img src="assets/avatar.jpg" width="215" alt="沙僧" />
 
-<br/><br/>
+<h3>杨志胜</h3>
 
-<b>杨志胜</b><br/>
 <sub>志五 · 华中农业大学 · 水产 24 级</sub>
 
 <br/>
