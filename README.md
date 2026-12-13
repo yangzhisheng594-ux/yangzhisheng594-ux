@@ -27,7 +27,7 @@ IDE: ................ VS Code · Claude Code
 Languages: .......... TypeScript · Python · Vue
 Stack.Web: .......... Vue3 · Node.js · 微信小程序
 Stack.Data: ......... MySQL · SQLite
-Stack.Cloud: ........ GitHub Actions · 阿里云
+Stack.Cloud: ........ GitHub Actions · 微信云开发
 
 Watching: ........... 《夺宝幸运星》
 
