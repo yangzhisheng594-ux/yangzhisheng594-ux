@@ -62,7 +62,13 @@
 <img height="165" src="https://github-readme-stats.vercel.app/api?username=yangzhisheng594-ux&show_icons=true&hide_border=true&include_all_commits=true&rank_icon=github&bg_color=FBF8F3&title_color=6B5B95&icon_color=D4381F&text_color=4A4038" alt="stats" />
 <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=yangzhisheng594-ux&layout=compact&langs_count=8&hide_border=true&bg_color=FBF8F3&title_color=6B5B95&text_color=4A4038" alt="langs" />
 
-<img width="98%" src="https://github-readme-activity-graph.vercel.app/graph?username=yangzhisheng594-ux&bg_color=FBF8F3&color=6B5B95&line=D4381F&point=4A4038&area=true&area_color=D4381F&hide_border=true&custom_title=%E8%BF%91%E4%B8%80%E5%B9%B4%E6%8C%91%E6%8B%85%E9%87%8F" alt="activity" />
+<img height="165" src="https://streak-stats.demolab.com?user=yangzhisheng594-ux&background=FBF8F3&border=E8E0D4&stroke=6B5B95&ring=D4381F&fire=D4381F&currStreakLabel=6B5B95&sideNums=4A4038&sideLabels=6B5B95&dates=8A8078" alt="streak" />
+
+<br/><br/>
+
+<sub>贡献热力图 · 深色格子 = 那天在挑担</sub>
+
+<img src="https://ghchart.rshah.org/6B5B95/yangzhisheng594-ux" alt="contribution chart" />
 
 </div>
 
