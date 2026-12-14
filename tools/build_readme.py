@@ -1,37 +1,36 @@
 # -*- coding: utf-8 -*-
-"""个人主页生成器：保留左侧 ASCII 头像，只重排右侧文字。
+"""个人主页生成器：保留 ASCII 头像与原有点线排版，只替换右侧文字内容。
 
 用法：python tools/build_readme.py
-改了下面 ROWS 的内容就重跑一次，README 和两个主题的 SVG 一起更新。
 """
 import os
 import re
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEADER = "yzs@shaseng"
-KEYS_X = 400      # 键的起始横坐标
-VALUE_X = 572     # 值的起始横坐标
+KEYS_X = 400
+END_X = 806          # 数值右端
+ADV = 7.8            # 13.5px 等宽字体的单字符宽度
 FONT = ("JetBrains Mono,ui-monospace,SFMono-Regular,'SF Mono',Menlo,"
         "Consolas,'Liberation Mono',monospace")
 
-# 字符串是分组标题；("键", "值") 是内容行；("", "值") 是上一行值的续行
+# 字符串 = 分组标题；("键", "值") = 内容行
 ROWS = [
-    ("User", "杨志胜 · 志五"),
+    ("HEADER", "1562602410@qq.com"),
     ("OS", "Windows 11"),
     ("Uptime", "21 years"),
-    ("Host", "Wuhan · 华中农业大学"),
-    ("Kernel", "Product & Software Engineer,"),
-    ("", "Campus Builder"),
-    ("IDE / Agent", "VS Code, Claude Code, 豆包"),
+    ("Host", "Wuhan"),
+    ("Kernel", "Product & Software Engineer, Campus Builder"),
+    ("IDE / Agent", "VS Code, CC, Orca, 豆姐"),
     "- Languages",
-    ("Languages.Programming", "TypeScript / Python / Rust"),
+    ("Languages.Programming", "Polylog (AI-assisted)"),
     ("Languages.Real", "中文 / English"),
     "- Focus",
-    ("Focus.App", "Desktop, Mini Program, Android"),
-    ("Focus.Automation", "Script, RPA, AI Agent"),
+    ("Focus.App", "Mobile App, Mini Program"),
+    ("Focus.Automation", "Script, RPA"),
     ("Focus.Web", "Website"),
-    ("Focus.Cloud", "Aliyun, Tencent, GitHub Actions"),
-    ("Style", "AI Native / Vibe Coding"),
+    ("Focus.Cloud", "Aliyun, GitHub Actions, Cloudflare"),
+    ("Style", "Vibe Coding / Rage Coding"),
     "- Contact",
     ("Portfolio", "uucampus.site | aijiayouzhan.com"),
     "- GitHub Stats",
@@ -39,7 +38,6 @@ ROWS = [
     ("Contributions", "153"),
     ("Followers", "0"),
     ("Since", "Nov 2025"),
-    ("Watching", "《夺宝幸运星》"),
 ]
 
 PALETTES = {
@@ -47,36 +45,62 @@ PALETTES = {
     "dark": {"accent": "#FF7A5C", "muted": "#7d8590", "value": "#e6edf3", "rule": "#30363d"},
 }
 
-WIDTH = 880
+WIDTH = 820
 
 
 def escape(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def wide(text):
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+
+
 def text_group(palette):
-    lines = [f'<g font-family="{FONT}" font-size="13" xml:space="preserve">']
-    lines.append(f'<text x="{KEYS_X}" y="24" fill="{palette["accent"]}">{HEADER}</text>')
-    lines.append(f'<line x1="{KEYS_X}" y1="34" x2="862" y2="34" stroke="{palette["rule"]}" '
-                 'stroke-width="1.2" stroke-dasharray="3 5"/>')
-    y = 52
+    lines = [f'<g font-family="{FONT}" font-size="13.5" xml:space="preserve">']
+    y = 28
     for row in ROWS:
         if isinstance(row, str):
-            y += 20
-            lines.append(f'<text x="{KEYS_X}" y="{y}" fill="{palette["muted"]}">{escape(row)}</text>')
-            y += 16
+            label = f"- {row.lstrip('- ')}"
+            y += 21
+            lines.append(f'<text x="{KEYS_X}" y="{y}" fill="{palette["muted"]}">{escape(label)} </text>')
+            start = KEYS_X + wide(label) * ADV + ADV
+            lines.append(f'<text x="{start:.1f}" y="{y}" fill="{palette["rule"]}" '
+                         f'textLength="{END_X - start:.1f}" lengthAdjust="spacingAndGlyphs">'
+                         f'{"-" * 60}</text>')
+            y += 21
             continue
+
         key, value = row
-        if key:
-            lines.append(f'<text x="{KEYS_X}" y="{y}" fill="{palette["accent"]}">{escape(key)}:</text>')
-        lines.append(f'<text x="{VALUE_X}" y="{y}" fill="{palette["value"]}">{escape(value)}</text>')
-        y += 16
+        value_width = wide(value) * ADV
+
+        if key == "HEADER":
+            lines.append(f'<text x="{KEYS_X}" y="{y}" fill="{palette["accent"]}">{escape(value)}</text>')
+            start = KEYS_X + wide(value) * ADV + ADV
+            lines.append(f'<text x="{start:.1f}" y="{y}" fill="{palette["rule"]}" '
+                         f'textLength="{END_X - start:.1f}" lengthAdjust="spacingAndGlyphs">'
+                         f'{"-" * 60}</text>')
+            y += 21
+            continue
+
+        lines.append(f'<text x="{KEYS_X}" y="{y}" fill="{palette["accent"]}" '
+                     f'textLength="{wide(key + ":") * ADV:.1f}" lengthAdjust="spacingAndGlyphs">'
+                     f'{escape(key)}:</text>')
+        start = KEYS_X + wide(key + ":") * ADV + ADV
+        stop = END_X - value_width - ADV
+        if stop > start:
+            lines.append(f'<text x="{start:.1f}" y="{y}" fill="{palette["rule"]}" '
+                         f'textLength="{stop - start:.1f}" lengthAdjust="spacingAndGlyphs">'
+                         f'{"." * 70}</text>')
+        lines.append(f'<text x="{END_X}" y="{y}" text-anchor="end" fill="{palette["value"]}" '
+                     f'textLength="{value_width:.1f}" lengthAdjust="spacingAndGlyphs">'
+                     f'{escape(value)}</text>')
+        y += 21
     lines.append("</g>")
     return "\n".join(lines), y
 
 
 def rebuild(path, palette):
-    """保留 <svg> 与第一组（ASCII 头像），只替换第二组文字。"""
     with open(path, encoding="utf-8") as handle:
         source = handle.read()
     art = source[: source.index("</g>") + len("</g>")]
@@ -101,7 +125,7 @@ def main():
     )
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(readme)
-    print("README + light_mode.svg + dark_mode.svg 已更新")
+    print("已更新 README.md / light_mode.svg / dark_mode.svg")
 
 
 if __name__ == "__main__":
